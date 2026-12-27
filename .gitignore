@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+.idea/
+.DS_Store
+*.log
+coverage/
+.agents/
+.claude/
