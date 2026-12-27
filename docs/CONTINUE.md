@@ -1,6 +1,6 @@
 # Контекст для нового чата · продолжаем учиться
 
-Дата снимка: **2026-10-19**. Открой этот файл в новом чате и скажи: «продолжай по `docs/CONTINUE.md`».
+Дата снимка: **2026-11-19**. Открой этот файл в новом чате и скажи: «продолжай по `docs/CONTINUE.md`».
 
 ---
 
@@ -22,6 +22,8 @@
 |---|---|
 | 01–11 | structured → tools → Ollama → gym → cosine RAG → GGUF → FastAPI → asyncio → chunking → Chroma → LangChain |
 | **12** | `12-postgres/` · [12-postgres.md](./12-postgres.md) · Postgres `events` JSONB |
+| **20** | `20-evals/` · [20-evals.md](./20-evals.md) · golden set, факт в `source` |
+| **21** | `21-offline-metrics/` · [21-offline-metrics.md](./21-offline-metrics.md) · pass/fail, faithfulness, Wilson CI |
 
 Animator/whiteboard - эксперимент, **не** часть трека. Медиа в `docs/media/` можно игнорить.
 
@@ -30,6 +32,7 @@ npm run postgres:up
 npm run check:12
 npm run check:12:llm
 npm run 12          # :8602
+npm run check:21   # offline, без модели
 ```
 
 `DATABASE_URL=postgresql://ship:ship@127.0.0.1:5432/ship_ai` (Homebrew `postgresql@16`).
@@ -48,11 +51,11 @@ npm run 12          # :8602
 
 | Приоритет | Тема |
 |---|---|
-| 1 | **G · golden set** на Fitllm RAG (урок 20): 20-30 вопросов, source, pass/fail |
-| 2 | LLM-as-Judge + сверка с ручной пометкой |
-| 3 | DeepEval-сьют и трейс в Langfuse |
-| 4 | Сравнение двух провайдеров на одном сете |
-| 5 | Потом agents + LangGraph, Redis, Docker, pgvector или Qdrant |
+| 1 | **G · урок 22:** LLM-as-Judge, рубрика отдельно от генератора, сверка с ручной пометкой, каппа |
+| 2 | DeepEval-сьют в CI |
+| 3 | Трейс в Langfuse |
+| 4 | Сравнение двух провайдеров на одном сете (`check:21:compare`) |
+| 5 | 28a guardrails, потом agents + LangGraph, Redis, Docker, pgvector или Qdrant |
 | 6 | Прод: Vercel secrets |
 
 ---
@@ -61,6 +64,6 @@ npm run 12          # :8602
 
 ```text
 Продолжаем по docs/CONTINUE.md в ship-ai-sandbox.
-Уроки 01–12 закрыты. Следующий шаг один: урок 20, golden set для Fitllm RAG (фаза G, GenAI Evaluation).
-Не Redis и не agents, пока нет первого eval-контура.
+Уроки 01-12, 20 и 21 закрыты. Следующий шаг один: урок 22, LLM-as-Judge.
+Judge сверять с ручной пометкой на 5 кейсах, согласие считать каппой.
 ```

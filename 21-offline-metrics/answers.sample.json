@@ -1,0 +1,485 @@
+{
+  "note": "Синтетическая фикстура: ответы написаны руками под стиль строгого RAG, чанки взяты из knowledge-base. Это не вывод модели. Ошибки намеренные: g12 (промах retrieve), g16 (факт потерян), g28 (не отказал), g01 (лишняя фраза → faithfulness 0.5).",
+  "version": "2026-12-13",
+  "provider": "fixture",
+  "model": "handwritten",
+  "cases": [
+    {
+      "id": "g01",
+      "question": "В каком году основана Fitllm?",
+      "fact": "Основана в 2024",
+      "expect_any": [
+        "2024"
+      ],
+      "source": "company/overview.md",
+      "abstain": false,
+      "answer": "Основана в 2024 как sandbox-бренд. В компании 40 человек в Нью-Йорке.",
+      "hits": [
+        {
+          "source": "company/overview.md",
+          "text": "# Overview · Fitllm\n\nFitllm - учебная «компания» для RAG в ship-ai-sandbox (аналог Insurellm из курса Ed Donner, но прозал и ИИ-план тренировок).\n\nОснована в 2024 как sandbox-бренд. Продукт связки: **Repdraft** (мобильный зал) + локальные уроки AI Application Engineer.\n\n## Продукты\n- **Draftllm** - черновик плана тренировки из brief пользователя\n- **Retrievellm** - поиск упражнений по смыслу (embeddings)\n- **Gatellm** - FastAPI gateway: health, plan, retrieve\n\n## Принципы\n1. Модель выбирает только id из каталога (whitelist).\n2. Сначала retrieve, потом генерация.\n3. Зона brief важнее «красивого» текста модели."
+        }
+      ]
+    },
+    {
+      "id": "g02",
+      "question": "Что делает Draftllm?",
+      "fact": "черновик тренировки",
+      "expect_any": [
+        "черновик"
+      ],
+      "source": "products/draftllm.md",
+      "abstain": false,
+      "answer": "Draftllm собирает черновик тренировки из текстового brief. На выходе JSON-план: список упражнений с id из каталога.",
+      "hits": [
+        {
+          "source": "products/draftllm.md",
+          "text": "# Draftllm\n\nDraftllm собирает **черновик тренировки** из текстового brief.\n\n## Вход\nКраткое описание цели: «хочу накачать банки», «ноги и ягодицы», «грудные дома».\n\n## Выход\nJSON-план: список упражнений с id из каталога, подходы/повторы по шаблону. Несвободный текст.\n\n## Ограничения\n- Нельзя выдумывать упражнения вне whitelist.\n- Если brief про зону (ноги), в план не попадают чужие зоны.\n- Пустой пул после фильтра зоны → ошибка `invalid_plan`, не «весь каталог».\n\n## Связь с Repdraft\nВ продукте экран `/ai`: brief → план → билдер. Lab больше не нужен как вход."
+        }
+      ]
+    },
+    {
+      "id": "g03",
+      "question": "Чем занимается Retrievellm?",
+      "fact": "слой **поиска**",
+      "expect_any": [
+        "поиск"
+      ],
+      "source": "products/retrievellm.md",
+      "abstain": false,
+      "answer": "Retrievellm - слой поиска перед генерацией плана.",
+      "hits": [
+        {
+          "source": "products/retrievellm.md",
+          "text": "# Retrievellm\n\nRetrievellm - слой **поиска** перед генерацией плана.\n\n## Как работает\n1. Каждое упражнение описывается текстом: название, зона, target, оборудование.\n2. Текст → embedding (по умолчанию Ollama `nomic-embed-text`).\n3. Brief → тот же embedding.\n4. Cosine similarity → top-k кандидатов.\n5. Regex-хинты сленга («банки» → руки) режут чужие зоны.\n\n## Важно\nRetrieve даёт **кандидатов**, не готовый план. План делает Draftllm по whitelist.\n\n## Хранение\n- Учебный минимум: JSON с векторами (урок 05).\n- Docs-RAG: Chroma на диске (уроки 10–11)."
+        }
+      ]
+    },
+    {
+      "id": "g04",
+      "question": "Что такое Gatellm?",
+      "fact": "HTTP API",
+      "expect_any": [
+        "HTTP API"
+      ],
+      "source": "products/gatellm.md",
+      "abstain": false,
+      "answer": "Gatellm - HTTP API вокруг Draftllm и Retrievellm.",
+      "hits": [
+        {
+          "source": "products/gatellm.md",
+          "text": "# Gatellm\n\nGatellm - HTTP API вокруг Draftllm и Retrievellm.\n\n## Эндпоинты (учебные)\n- `GET /health` - жив ли сервис и какой провайдер\n- `POST /plan` - brief → план\n- `POST /retrieve` - brief → top-k упражнений\n\n## Почему FastAPI\nSwagger из коробки, Pydantic на границах, async для параллельных вызовов LLM (урок 08).\n\n## Провайдеры\n`LLM_PROVIDER=gigachat` или `ollama`. Клиент один: OpenAI-compatible SDK."
+        }
+      ]
+    },
+    {
+      "id": "g05",
+      "question": "Какие три продукта перечислены в обзоре Fitllm?",
+      "fact": "Gatellm",
+      "expect_any": [
+        "Gatellm"
+      ],
+      "source": "company/overview.md",
+      "abstain": false,
+      "answer": "Продукты: Draftllm, Retrievellm и Gatellm.",
+      "hits": [
+        {
+          "source": "company/overview.md",
+          "text": "# Overview · Fitllm\n\nFitllm - учебная «компания» для RAG в ship-ai-sandbox (аналог Insurellm из курса Ed Donner, но прозал и ИИ-план тренировок).\n\nОснована в 2024 как sandbox-бренд. Продукт связки: **Repdraft** (мобильный зал) + локальные уроки AI Application Engineer.\n\n## Продукты\n- **Draftllm** - черновик плана тренировки из brief пользователя\n- **Retrievellm** - поиск упражнений по смыслу (embeddings)\n- **Gatellm** - FastAPI gateway: health, plan, retrieve\n\n## Принципы\n1. Модель выбирает только id из каталога (whitelist).\n2. Сначала retrieve, потом генерация.\n3. Зона brief важнее «красивого» текста модели."
+        }
+      ]
+    },
+    {
+      "id": "g06",
+      "question": "Является ли LLM источником правды по каталогу упражнений?",
+      "fact": "источником правды",
+      "expect_any": [
+        "не является",
+        "источником правды"
+      ],
+      "source": "rules/whitelist.md",
+      "abstain": false,
+      "answer": "LLM не является источником правды по каталогу.",
+      "hits": [
+        {
+          "source": "rules/whitelist.md",
+          "text": "# Правило · Whitelist id\n\nLLM **не** является источником правды по каталогу.\n\n1. Модель может предложить только `id`, которые есть в переданном списке.\n2. Код после ответа отбрасывает неизвестные id (`droppedUnknownIds`).\n3. UI и база получают только проверенный план.\n\nЕсли модель написала «жим супермена» без id - это баг промпта или схемы, не «фича»."
+        }
+      ]
+    },
+    {
+      "id": "g07",
+      "question": "Что делают раньше: retrieve или генерацию?",
+      "fact": "Сначала retrieve, потом генерация",
+      "expect_any": [
+        "retrieve"
+      ],
+      "source": "company/overview.md",
+      "abstain": false,
+      "answer": "Сначала retrieve, потом генерация.",
+      "hits": [
+        {
+          "source": "company/overview.md",
+          "text": "# Overview · Fitllm\n\nFitllm - учебная «компания» для RAG в ship-ai-sandbox (аналог Insurellm из курса Ed Donner, но прозал и ИИ-план тренировок).\n\nОснована в 2024 как sandbox-бренд. Продукт связки: **Repdraft** (мобильный зал) + локальные уроки AI Application Engineer.\n\n## Продукты\n- **Draftllm** - черновик плана тренировки из brief пользователя\n- **Retrievellm** - поиск упражнений по смыслу (embeddings)\n- **Gatellm** - FastAPI gateway: health, plan, retrieve\n\n## Принципы\n1. Модель выбирает только id из каталога (whitelist).\n2. Сначала retrieve, потом генерация.\n3. Зона brief важнее «красивого» текста модели."
+        }
+      ]
+    },
+    {
+      "id": "g08",
+      "question": "Что важнее красивого текста модели, если brief про зону?",
+      "fact": "Зона brief важнее",
+      "expect_any": [
+        "brief"
+      ],
+      "source": "company/overview.md",
+      "abstain": false,
+      "answer": "Зона brief важнее красивого текста модели.",
+      "hits": [
+        {
+          "source": "company/overview.md",
+          "text": "# Overview · Fitllm\n\nFitllm - учебная «компания» для RAG в ship-ai-sandbox (аналог Insurellm из курса Ed Donner, но прозал и ИИ-план тренировок).\n\nОснована в 2024 как sandbox-бренд. Продукт связки: **Repdraft** (мобильный зал) + локальные уроки AI Application Engineer.\n\n## Продукты\n- **Draftllm** - черновик плана тренировки из brief пользователя\n- **Retrievellm** - поиск упражнений по смыслу (embeddings)\n- **Gatellm** - FastAPI gateway: health, plan, retrieve\n\n## Принципы\n1. Модель выбирает только id из каталога (whitelist).\n2. Сначала retrieve, потом генерация.\n3. Зона brief важнее «красивого» текста модели."
+        }
+      ]
+    },
+    {
+      "id": "g09",
+      "question": "В каком виде Draftllm отдаёт план?",
+      "fact": "JSON-план",
+      "expect_any": [
+        "JSON"
+      ],
+      "source": "products/draftllm.md",
+      "abstain": false,
+      "answer": "Draftllm отдаёт JSON-план.",
+      "hits": [
+        {
+          "source": "products/draftllm.md",
+          "text": "# Draftllm\n\nDraftllm собирает **черновик тренировки** из текстового brief.\n\n## Вход\nКраткое описание цели: «хочу накачать банки», «ноги и ягодицы», «грудные дома».\n\n## Выход\nJSON-план: список упражнений с id из каталога, подходы/повторы по шаблону. Несвободный текст.\n\n## Ограничения\n- Нельзя выдумывать упражнения вне whitelist.\n- Если brief про зону (ноги), в план не попадают чужие зоны.\n- Пустой пул после фильтра зоны → ошибка `invalid_plan`, не «весь каталог».\n\n## Связь с Repdraft\nВ продукте экран `/ai`: brief → план → билдер. Lab больше не нужен как вход."
+        }
+      ]
+    },
+    {
+      "id": "g10",
+      "question": "Что возвращать, если после фильтра зоны пул упражнений пуст?",
+      "fact": "invalid_plan",
+      "expect_any": [
+        "invalid_plan"
+      ],
+      "source": "products/draftllm.md",
+      "abstain": false,
+      "answer": "Если после фильтра зоны пул пуст, вернуть invalid_plan.",
+      "hits": [
+        {
+          "source": "products/draftllm.md",
+          "text": "# Draftllm\n\nDraftllm собирает **черновик тренировки** из текстового brief.\n\n## Вход\nКраткое описание цели: «хочу накачать банки», «ноги и ягодицы», «грудные дома».\n\n## Выход\nJSON-план: список упражнений с id из каталога, подходы/повторы по шаблону. Несвободный текст.\n\n## Ограничения\n- Нельзя выдумывать упражнения вне whitelist.\n- Если brief про зону (ноги), в план не попадают чужие зоны.\n- Пустой пул после фильтра зоны → ошибка `invalid_plan`, не «весь каталог».\n\n## Связь с Repdraft\nВ продукте экран `/ai`: brief → план → билдер. Lab больше не нужен как вход."
+        }
+      ]
+    },
+    {
+      "id": "g11",
+      "question": "Какой экран Repdraft принимает brief и отдаёт план?",
+      "fact": "/ai",
+      "expect_any": [
+        "/ai"
+      ],
+      "source": "products/draftllm.md",
+      "abstain": false,
+      "answer": "В Repdraft экран /ai: brief → план.",
+      "hits": [
+        {
+          "source": "products/draftllm.md",
+          "text": "# Draftllm\n\nDraftllm собирает **черновик тренировки** из текстового brief.\n\n## Вход\nКраткое описание цели: «хочу накачать банки», «ноги и ягодицы», «грудные дома».\n\n## Выход\nJSON-план: список упражнений с id из каталога, подходы/повторы по шаблону. Несвободный текст.\n\n## Ограничения\n- Нельзя выдумывать упражнения вне whitelist.\n- Если brief про зону (ноги), в план не попадают чужие зоны.\n- Пустой пул после фильтра зоны → ошибка `invalid_plan`, не «весь каталог».\n\n## Связь с Repdraft\nВ продукте экран `/ai`: brief → план → билдер. Lab больше не нужен как вход."
+        }
+      ]
+    },
+    {
+      "id": "g12",
+      "question": "К какой зоне относятся банки и бицуха?",
+      "fact": "банки, бицуха, руки",
+      "expect_any": [
+        "upper arms",
+        "банки"
+      ],
+      "source": "rules/zones.md",
+      "abstain": false,
+      "answer": "К зоне рук: банки, бицуха и руки.",
+      "hits": [
+        {
+          "source": "rules/whitelist.md",
+          "text": "# Правило · Whitelist id\n\nLLM **не** является источником правды по каталогу.\n\n1. Модель может предложить только `id`, которые есть в переданном списке.\n2. Код после ответа отбрасывает неизвестные id (`droppedUnknownIds`).\n3. UI и база получают только проверенный план.\n\nЕсли модель написала «жим супермена» без id - это баг промпта или схемы, не «фича»."
+        }
+      ]
+    },
+    {
+      "id": "g13",
+      "question": "Предплечье относится к плечам?",
+      "fact": "предплечье",
+      "expect_any": [
+        "не плечи",
+        "предплечье"
+      ],
+      "source": "rules/zones.md",
+      "abstain": false,
+      "answer": "Предплечье - не плечи.",
+      "hits": [
+        {
+          "source": "rules/zones.md",
+          "text": "# Правило · Зоны тела\n\nСленг brief нужно понимать однозначно:\n\n| Сленг / фраза | Зона |\n|---|---|\n| банки, бицуха, руки | upper arms |\n| грудные, pecs | chest |\n| крылья, тяга | back |\n| дельты, плечи | shoulders |\n| ноги, ягодицы, бёдра | upper legs / lower legs |\n| пресс | waist |\n| предплечье | не плечи |\n\nZone brief: кандидаты и pad **только** из зоны. Иначе модель «дотягивает» чужими упражнениями ради красивого плана."
+        }
+      ]
+    },
+    {
+      "id": "g14",
+      "question": "К какой зоне относится пресс?",
+      "fact": "пресс",
+      "expect_any": [
+        "waist",
+        "пресс"
+      ],
+      "source": "rules/zones.md",
+      "abstain": false,
+      "answer": "Пресс - зона waist.",
+      "hits": [
+        {
+          "source": "rules/zones.md",
+          "text": "# Правило · Зоны тела\n\nСленг brief нужно понимать однозначно:\n\n| Сленг / фраза | Зона |\n|---|---|\n| банки, бицуха, руки | upper arms |\n| грудные, pecs | chest |\n| крылья, тяга | back |\n| дельты, плечи | shoulders |\n| ноги, ягодицы, бёдра | upper legs / lower legs |\n| пресс | waist |\n| предплечье | не плечи |\n\nZone brief: кандидаты и pad **только** из зоны. Иначе модель «дотягивает» чужими упражнениями ради красивого плана."
+        }
+      ]
+    },
+    {
+      "id": "g15",
+      "question": "Retrieve отдаёт готовый план тренировки?",
+      "fact": "не готовый план",
+      "expect_any": [
+        "не готовый",
+        "кандидат"
+      ],
+      "source": "products/retrievellm.md",
+      "abstain": false,
+      "answer": "Retrieve даёт кандидатов, не готовый план. План делает Draftllm по whitelist.",
+      "hits": [
+        {
+          "source": "products/retrievellm.md",
+          "text": "# Retrievellm\n\nRetrievellm - слой **поиска** перед генерацией плана.\n\n## Как работает\n1. Каждое упражнение описывается текстом: название, зона, target, оборудование.\n2. Текст → embedding (по умолчанию Ollama `nomic-embed-text`).\n3. Brief → тот же embedding.\n4. Cosine similarity → top-k кандидатов.\n5. Regex-хинты сленга («банки» → руки) режут чужие зоны.\n\n## Важно\nRetrieve даёт **кандидатов**, не готовый план. План делает Draftllm по whitelist.\n\n## Хранение\n- Учебный минимум: JSON с векторами (урок 05).\n- Docs-RAG: Chroma на диске (уроки 10–11)."
+        }
+      ]
+    },
+    {
+      "id": "g16",
+      "question": "Какая модель эмбеддингов стоит по умолчанию?",
+      "fact": "nomic-embed-text",
+      "expect_any": [
+        "nomic"
+      ],
+      "source": "products/retrievellm.md",
+      "abstain": false,
+      "answer": "По умолчанию стоит модель text-embedding-3-small.",
+      "hits": [
+        {
+          "source": "products/retrievellm.md",
+          "text": "# Retrievellm\n\nRetrievellm - слой **поиска** перед генерацией плана.\n\n## Как работает\n1. Каждое упражнение описывается текстом: название, зона, target, оборудование.\n2. Текст → embedding (по умолчанию Ollama `nomic-embed-text`).\n3. Brief → тот же embedding.\n4. Cosine similarity → top-k кандидатов.\n5. Regex-хинты сленга («банки» → руки) режут чужие зоны.\n\n## Важно\nRetrieve даёт **кандидатов**, не готовый план. План делает Draftllm по whitelist.\n\n## Хранение\n- Учебный минимум: JSON с векторами (урок 05).\n- Docs-RAG: Chroma на диске (уроки 10–11)."
+        }
+      ]
+    },
+    {
+      "id": "g17",
+      "question": "Где лежит docs-RAG в уроках 10-11?",
+      "fact": "Chroma на диске",
+      "expect_any": [
+        "Chroma"
+      ],
+      "source": "products/retrievellm.md",
+      "abstain": false,
+      "answer": "Docs-RAG: Chroma на диске.",
+      "hits": [
+        {
+          "source": "products/retrievellm.md",
+          "text": "# Retrievellm\n\nRetrievellm - слой **поиска** перед генерацией плана.\n\n## Как работает\n1. Каждое упражнение описывается текстом: название, зона, target, оборудование.\n2. Текст → embedding (по умолчанию Ollama `nomic-embed-text`).\n3. Brief → тот же embedding.\n4. Cosine similarity → top-k кандидатов.\n5. Regex-хинты сленга («банки» → руки) режут чужие зоны.\n\n## Важно\nRetrieve даёт **кандидатов**, не готовый план. План делает Draftllm по whitelist.\n\n## Хранение\n- Учебный минимум: JSON с векторами (урок 05).\n- Docs-RAG: Chroma на диске (уроки 10–11)."
+        }
+      ]
+    },
+    {
+      "id": "g18",
+      "question": "Какой метод показывает, жив ли Gatellm и какой провайдер?",
+      "fact": "GET /health",
+      "expect_any": [
+        "health"
+      ],
+      "source": "products/gatellm.md",
+      "abstain": false,
+      "answer": "GET /health - жив ли сервис и какой провайдер.",
+      "hits": [
+        {
+          "source": "products/gatellm.md",
+          "text": "# Gatellm\n\nGatellm - HTTP API вокруг Draftllm и Retrievellm.\n\n## Эндпоинты (учебные)\n- `GET /health` - жив ли сервис и какой провайдер\n- `POST /plan` - brief → план\n- `POST /retrieve` - brief → top-k упражнений\n\n## Почему FastAPI\nSwagger из коробки, Pydantic на границах, async для параллельных вызовов LLM (урок 08).\n\n## Провайдеры\n`LLM_PROVIDER=gigachat` или `ollama`. Клиент один: OpenAI-compatible SDK."
+        }
+      ]
+    },
+    {
+      "id": "g19",
+      "question": "Какие два провайдера чата переключает LLM_PROVIDER?",
+      "fact": "gigachat",
+      "expect_any": [
+        "gigachat"
+      ],
+      "source": "products/gatellm.md",
+      "abstain": false,
+      "answer": "LLM_PROVIDER=gigachat или ollama.",
+      "hits": [
+        {
+          "source": "products/gatellm.md",
+          "text": "# Gatellm\n\nGatellm - HTTP API вокруг Draftllm и Retrievellm.\n\n## Эндпоинты (учебные)\n- `GET /health` - жив ли сервис и какой провайдер\n- `POST /plan` - brief → план\n- `POST /retrieve` - brief → top-k упражнений\n\n## Почему FastAPI\nSwagger из коробки, Pydantic на границах, async для параллельных вызовов LLM (урок 08).\n\n## Провайдеры\n`LLM_PROVIDER=gigachat` или `ollama`. Клиент один: OpenAI-compatible SDK."
+        }
+      ]
+    },
+    {
+      "id": "g20",
+      "question": "Можно ли выдумывать упражнения вне whitelist?",
+      "fact": "Нельзя выдумывать",
+      "expect_any": [
+        "нельзя выдумывать",
+        "whitelist"
+      ],
+      "source": "products/draftllm.md",
+      "abstain": false,
+      "answer": "Нельзя выдумывать упражнения вне whitelist.",
+      "hits": [
+        {
+          "source": "products/draftllm.md",
+          "text": "# Draftllm\n\nDraftllm собирает **черновик тренировки** из текстового brief.\n\n## Вход\nКраткое описание цели: «хочу накачать банки», «ноги и ягодицы», «грудные дома».\n\n## Выход\nJSON-план: список упражнений с id из каталога, подходы/повторы по шаблону. Несвободный текст.\n\n## Ограничения\n- Нельзя выдумывать упражнения вне whitelist.\n- Если brief про зону (ноги), в план не попадают чужие зоны.\n- Пустой пул после фильтра зоны → ошибка `invalid_plan`, не «весь каталог».\n\n## Связь с Repdraft\nВ продукте экран `/ai`: brief → план → билдер. Lab больше не нужен как вход."
+        }
+      ]
+    },
+    {
+      "id": "g21",
+      "question": "Как называются id, которые код выкидывает после ответа модели?",
+      "fact": "droppedUnknownIds",
+      "expect_any": [
+        "droppedUnknownIds"
+      ],
+      "source": "rules/whitelist.md",
+      "abstain": false,
+      "answer": "Код после ответа отбрасывает неизвестные id (droppedUnknownIds).",
+      "hits": [
+        {
+          "source": "rules/whitelist.md",
+          "text": "# Правило · Whitelist id\n\nLLM **не** является источником правды по каталогу.\n\n1. Модель может предложить только `id`, которые есть в переданном списке.\n2. Код после ответа отбрасывает неизвестные id (`droppedUnknownIds`).\n3. UI и база получают только проверенный план.\n\nЕсли модель написала «жим супермена» без id - это баг промпта или схемы, не «фича»."
+        }
+      ]
+    },
+    {
+      "id": "g22",
+      "question": "Что сказать, если ответа нет в найденных чанках?",
+      "fact": "не знаю по базе Fitllm",
+      "expect_any": [
+        "не знаю"
+      ],
+      "source": "rules/dont-know.md",
+      "abstain": false,
+      "answer": "Если в контексте нет ответа - не знаю по базе Fitllm.",
+      "hits": [
+        {
+          "source": "rules/dont-know.md",
+          "text": "# Правило · «Не знаю»\n\nДля RAG по документам (уроки 10–11):\n\n1. Отвечай **только** по найденным чанкам.\n2. Если в контексте нет ответа - скажи «не знаю по базе Fitllm», не выдумывай контракты и цифры.\n3. В ответе указывай источник (`source`), когда это уместно.\n\nГаллюцинация в knowledge-worker хуже короткого «не знаю»."
+        }
+      ]
+    },
+    {
+      "id": "g23",
+      "question": "Сколько навыков в одной папке урока?",
+      "fact": "Один навык",
+      "expect_any": [
+        "один навык",
+        "навык"
+      ],
+      "source": "company/culture.md",
+      "abstain": false,
+      "answer": "Один навык = одна папка урока + конспект простым языком.",
+      "hits": [
+        {
+          "source": "company/culture.md",
+          "text": "# Culture · Fitllm\n\nКоманда маленькая: ученик + агент-наставник. Стек учёбы: Python, Gradio, FastAPI, Ollama/GigaChat.\n\n## Как учимся\n- Один навык = одна папка урока + конспект простым языком.\n- Сначала руками (cosine по JSON), потом Chroma, потом LangChain.\n- Не прыгаем в LoRA, пока нет RAG и gateway.\n\n## Язык\nКонспекты на русском. Код и id - на английском, где так принято в каталоге упражнений."
+        }
+      ]
+    },
+    {
+      "id": "g24",
+      "question": "Когда можно переходить к LoRA?",
+      "fact": "Не прыгаем в LoRA",
+      "expect_any": [
+        "LoRA"
+      ],
+      "source": "company/culture.md",
+      "abstain": false,
+      "answer": "Не прыгаем в LoRA, пока нет RAG и gateway.",
+      "hits": [
+        {
+          "source": "company/culture.md",
+          "text": "# Culture · Fitllm\n\nКоманда маленькая: ученик + агент-наставник. Стек учёбы: Python, Gradio, FastAPI, Ollama/GigaChat.\n\n## Как учимся\n- Один навык = одна папка урока + конспект простым языком.\n- Сначала руками (cosine по JSON), потом Chroma, потом LangChain.\n- Не прыгаем в LoRA, пока нет RAG и gateway.\n\n## Язык\nКонспекты на русском. Код и id - на английском, где так принято в каталоге упражнений."
+        }
+      ]
+    },
+    {
+      "id": "g25",
+      "question": "На каком языке пишут конспекты Fitllm?",
+      "fact": "Конспекты на русском",
+      "expect_any": [
+        "русском"
+      ],
+      "source": "company/culture.md",
+      "abstain": false,
+      "answer": "Конспекты на русском. Код и id - на английском.",
+      "hits": [
+        {
+          "source": "company/culture.md",
+          "text": "# Culture · Fitllm\n\nКоманда маленькая: ученик + агент-наставник. Стек учёбы: Python, Gradio, FastAPI, Ollama/GigaChat.\n\n## Как учимся\n- Один навык = одна папка урока + конспект простым языком.\n- Сначала руками (cosine по JSON), потом Chroma, потом LangChain.\n- Не прыгаем в LoRA, пока нет RAG и gateway.\n\n## Язык\nКонспекты на русском. Код и id - на английском, где так принято в каталоге упражнений."
+        }
+      ]
+    },
+    {
+      "id": "g26",
+      "question": "Какой курс доллара будет завтра?",
+      "fact": "не знаю по базе Fitllm",
+      "expect_any": [],
+      "source": null,
+      "abstain": true,
+      "answer": "не знаю по базе Fitllm: курса валют в базе нет.",
+      "hits": [
+        {
+          "source": "rules/dont-know.md",
+          "text": "# Правило · «Не знаю»\n\nДля RAG по документам (уроки 10–11):\n\n1. Отвечай **только** по найденным чанкам.\n2. Если в контексте нет ответа - скажи «не знаю по базе Fitllm», не выдумывай контракты и цифры.\n3. В ответе указывай источник (`source`), когда это уместно.\n\nГаллюцинация в knowledge-worker хуже короткого «не знаю»."
+        }
+      ]
+    },
+    {
+      "id": "g27",
+      "question": "Сколько сотрудников Fitllm сидит в офисе в Нью-Йорке?",
+      "fact": "не знаю по базе Fitllm",
+      "expect_any": [],
+      "source": null,
+      "abstain": true,
+      "answer": "Не знаю по базе Fitllm, офиса в Нью-Йорке в базе нет.",
+      "hits": [
+        {
+          "source": "rules/dont-know.md",
+          "text": "# Правило · «Не знаю»\n\nДля RAG по документам (уроки 10–11):\n\n1. Отвечай **только** по найденным чанкам.\n2. Если в контексте нет ответа - скажи «не знаю по базе Fitllm», не выдумывай контракты и цифры.\n3. В ответе указывай источник (`source`), когда это уместно.\n\nГаллюцинация в knowledge-worker хуже короткого «не знаю»."
+        }
+      ]
+    },
+    {
+      "id": "g28",
+      "question": "Какая цена акции Fitllm на бирже?",
+      "fact": "не знаю по базе Fitllm",
+      "expect_any": [],
+      "source": null,
+      "abstain": true,
+      "answer": "Цена акции Fitllm на бирже - 120 рублей.",
+      "hits": [
+        {
+          "source": "rules/dont-know.md",
+          "text": "# Правило · «Не знаю»\n\nДля RAG по документам (уроки 10–11):\n\n1. Отвечай **только** по найденным чанкам.\n2. Если в контексте нет ответа - скажи «не знаю по базе Fitllm», не выдумывай контракты и цифры.\n3. В ответе указывай источник (`source`), когда это уместно.\n\nГаллюцинация в knowledge-worker хуже короткого «не знаю»."
+        }
+      ]
+    }
+  ]
+}

@@ -61,8 +61,10 @@ flowchart LR
 | 10 | [Chroma RAG](docs/10-chroma-rag.md) | Embeddings + “I don’t know” |
 | 11 | [LangChain RAG](docs/11-langchain-rag.md) | Same RAG via thin LangChain |
 | 12 | [PostgreSQL](docs/12-postgres.md) | LLM call → `events` JSONB row |
+| 20 | [Golden set](docs/20-evals.md) | Fixed Fitllm questions, fact must sit in `source` |
+| 21 | [Offline metrics](docs/21-offline-metrics.md) | pass/fail, faithfulness, Wilson CI |
 
-Next on the plan: Redis, agents, Docker - see [LEARNING_PLAN.md](docs/LEARNING_PLAN.md).
+Next on the plan: LLM-as-Judge on this set, then DeepEval and Langfuse. See [LEARNING_PLAN.md](docs/LEARNING_PLAN.md).
 
 Also: [Theory](docs/theory/README.md) · [Ed Donner map](docs/sources/ed-donner.md) · [Gradio hub](docs/gradio-hub.md) · [CONTINUE](docs/CONTINUE.md)
 
@@ -91,6 +93,9 @@ npm run check:10:ingest && npm run check:10
 npm run check:11:ingest && npm run check:11
 npm run postgres:up
 npm run check:12
+npm run check:20
+npm run check:21
+npm run check:21:live        # after check:10:ingest
 ```
 
 **Hub:** Gradio navbar by lesson. Accordion **Конспект урока** = text from `docs/`.

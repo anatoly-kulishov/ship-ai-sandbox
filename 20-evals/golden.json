@@ -1,0 +1,284 @@
+{
+  "version": "2026-12-13",
+  "kb": "knowledge-base",
+  "cases": [
+    {
+      "id": "g01",
+      "question": "В каком году основана Fitllm?",
+      "fact": "Основана в 2024",
+      "source": "company/overview.md",
+      "abstain": false,
+      "expect_any": [
+        "2024"
+      ]
+    },
+    {
+      "id": "g02",
+      "question": "Что делает Draftllm?",
+      "fact": "черновик тренировки",
+      "source": "products/draftllm.md",
+      "abstain": false,
+      "expect_any": [
+        "черновик"
+      ]
+    },
+    {
+      "id": "g03",
+      "question": "Чем занимается Retrievellm?",
+      "fact": "слой **поиска**",
+      "source": "products/retrievellm.md",
+      "abstain": false,
+      "expect_any": [
+        "поиск"
+      ]
+    },
+    {
+      "id": "g04",
+      "question": "Что такое Gatellm?",
+      "fact": "HTTP API",
+      "source": "products/gatellm.md",
+      "abstain": false,
+      "expect_any": [
+        "HTTP API"
+      ]
+    },
+    {
+      "id": "g05",
+      "question": "Какие три продукта перечислены в обзоре Fitllm?",
+      "fact": "Gatellm",
+      "source": "company/overview.md",
+      "abstain": false,
+      "expect_any": [
+        "Gatellm"
+      ]
+    },
+    {
+      "id": "g06",
+      "question": "Является ли LLM источником правды по каталогу упражнений?",
+      "fact": "источником правды",
+      "source": "rules/whitelist.md",
+      "abstain": false,
+      "expect_any": [
+        "не является",
+        "источником правды"
+      ]
+    },
+    {
+      "id": "g07",
+      "question": "Что делают раньше: retrieve или генерацию?",
+      "fact": "Сначала retrieve, потом генерация",
+      "source": "company/overview.md",
+      "abstain": false,
+      "expect_any": [
+        "retrieve"
+      ]
+    },
+    {
+      "id": "g08",
+      "question": "Что важнее красивого текста модели, если brief про зону?",
+      "fact": "Зона brief важнее",
+      "source": "company/overview.md",
+      "abstain": false,
+      "expect_any": [
+        "brief"
+      ]
+    },
+    {
+      "id": "g09",
+      "question": "В каком виде Draftllm отдаёт план?",
+      "fact": "JSON-план",
+      "source": "products/draftllm.md",
+      "abstain": false,
+      "expect_any": [
+        "JSON"
+      ]
+    },
+    {
+      "id": "g10",
+      "question": "Что возвращать, если после фильтра зоны пул упражнений пуст?",
+      "fact": "invalid_plan",
+      "source": "products/draftllm.md",
+      "abstain": false,
+      "expect_any": [
+        "invalid_plan"
+      ]
+    },
+    {
+      "id": "g11",
+      "question": "Какой экран Repdraft принимает brief и отдаёт план?",
+      "fact": "/ai",
+      "source": "products/draftllm.md",
+      "abstain": false,
+      "expect_any": [
+        "/ai"
+      ]
+    },
+    {
+      "id": "g12",
+      "question": "К какой зоне относятся банки и бицуха?",
+      "fact": "банки, бицуха, руки",
+      "source": "rules/zones.md",
+      "abstain": false,
+      "expect_any": [
+        "upper arms",
+        "банки"
+      ]
+    },
+    {
+      "id": "g13",
+      "question": "Предплечье относится к плечам?",
+      "fact": "предплечье",
+      "source": "rules/zones.md",
+      "abstain": false,
+      "expect_any": [
+        "не плечи",
+        "предплечье"
+      ]
+    },
+    {
+      "id": "g14",
+      "question": "К какой зоне относится пресс?",
+      "fact": "пресс",
+      "source": "rules/zones.md",
+      "abstain": false,
+      "expect_any": [
+        "waist",
+        "пресс"
+      ]
+    },
+    {
+      "id": "g15",
+      "question": "Retrieve отдаёт готовый план тренировки?",
+      "fact": "не готовый план",
+      "source": "products/retrievellm.md",
+      "abstain": false,
+      "expect_any": [
+        "не готовый",
+        "кандидат"
+      ]
+    },
+    {
+      "id": "g16",
+      "question": "Какая модель эмбеддингов стоит по умолчанию?",
+      "fact": "nomic-embed-text",
+      "source": "products/retrievellm.md",
+      "abstain": false,
+      "expect_any": [
+        "nomic"
+      ]
+    },
+    {
+      "id": "g17",
+      "question": "Где лежит docs-RAG в уроках 10-11?",
+      "fact": "Chroma на диске",
+      "source": "products/retrievellm.md",
+      "abstain": false,
+      "expect_any": [
+        "Chroma"
+      ]
+    },
+    {
+      "id": "g18",
+      "question": "Какой метод показывает, жив ли Gatellm и какой провайдер?",
+      "fact": "GET /health",
+      "source": "products/gatellm.md",
+      "abstain": false,
+      "expect_any": [
+        "health"
+      ]
+    },
+    {
+      "id": "g19",
+      "question": "Какие два провайдера чата переключает LLM_PROVIDER?",
+      "fact": "gigachat",
+      "source": "products/gatellm.md",
+      "abstain": false,
+      "expect_any": [
+        "gigachat"
+      ]
+    },
+    {
+      "id": "g20",
+      "question": "Можно ли выдумывать упражнения вне whitelist?",
+      "fact": "Нельзя выдумывать",
+      "source": "products/draftllm.md",
+      "abstain": false,
+      "expect_any": [
+        "нельзя выдумывать",
+        "whitelist"
+      ]
+    },
+    {
+      "id": "g21",
+      "question": "Как называются id, которые код выкидывает после ответа модели?",
+      "fact": "droppedUnknownIds",
+      "source": "rules/whitelist.md",
+      "abstain": false,
+      "expect_any": [
+        "droppedUnknownIds"
+      ]
+    },
+    {
+      "id": "g22",
+      "question": "Что сказать, если ответа нет в найденных чанках?",
+      "fact": "не знаю по базе Fitllm",
+      "source": "rules/dont-know.md",
+      "abstain": false,
+      "expect_any": [
+        "не знаю"
+      ]
+    },
+    {
+      "id": "g23",
+      "question": "Сколько навыков в одной папке урока?",
+      "fact": "Один навык",
+      "source": "company/culture.md",
+      "abstain": false,
+      "expect_any": [
+        "один навык",
+        "навык"
+      ]
+    },
+    {
+      "id": "g24",
+      "question": "Когда можно переходить к LoRA?",
+      "fact": "Не прыгаем в LoRA",
+      "source": "company/culture.md",
+      "abstain": false,
+      "expect_any": [
+        "LoRA"
+      ]
+    },
+    {
+      "id": "g25",
+      "question": "На каком языке пишут конспекты Fitllm?",
+      "fact": "Конспекты на русском",
+      "source": "company/culture.md",
+      "abstain": false,
+      "expect_any": [
+        "русском"
+      ]
+    },
+    {
+      "id": "g26",
+      "question": "Какой курс доллара будет завтра?",
+      "fact": "не знаю по базе Fitllm",
+      "source": null,
+      "abstain": true
+    },
+    {
+      "id": "g27",
+      "question": "Сколько сотрудников Fitllm сидит в офисе в Нью-Йорке?",
+      "fact": "не знаю по базе Fitllm",
+      "source": null,
+      "abstain": true
+    },
+    {
+      "id": "g28",
+      "question": "Какая цена акции Fitllm на бирже?",
+      "fact": "не знаю по базе Fitllm",
+      "source": null,
+      "abstain": true
+    }
+  ]
+}

@@ -26,6 +26,8 @@ LESSONS: list[tuple[str, str, str]] = [
     ("10 · Chroma", "/10", "10-chroma-rag"),
     ("11 · LangChain", "/11", "11-langchain-rag"),
     ("12 · Postgres", "/12", "12-postgres"),
+    ("20 · Golden set", "/20", "20-evals"),
+    ("21 · Offline metrics", "/21", "21-offline-metrics"),
 ]
 
 
@@ -65,11 +67,12 @@ def build_hub() -> gr.Blocks:
 | 10 | Chroma docs-RAG | `docs/10-chroma-rag.md` |
 | 11 | LangChain RAG | `docs/11-langchain-rag.md` |
 | 12 | Postgres event log | `docs/12-postgres.md` |
+| 20 | Golden set Fitllm | `docs/20-evals.md` |
+| 21 | pass/fail + faithfulness + CI | `docs/21-offline-metrics.md` |
 
 ```bash
-npm run provider:ollama   # или gigachat
-npm run postgres:up       # урок 12
-npm run check:12
+npm run check:20
+npm run check:21
 ```
 """
         )

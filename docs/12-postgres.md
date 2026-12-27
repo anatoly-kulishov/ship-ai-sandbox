@@ -50,6 +50,6 @@ npm run 12:ui           # Gradio
 Gateway без персистентности - демо. С Postgres появляется история для отладки, evals и продукта.
 
 ## Дальше
-Redis (кэш / rate limit) или agents. Теория: [docker](./theory/08-docker-basics.md).
+Урок 20: **golden set** по базе Fitllm. Redis и agents после первого eval-контура.
 
-[Уроки](../README.md#уроки) · [← 11](./11-langchain-rag.md) · [план](./LEARNING_PLAN.md)
+[Уроки](../README.md#уроки) · [← 11](./11-langchain-rag.md) · [20 →](./20-evals.md)
