@@ -30,6 +30,7 @@ React/TypeScript, Node.js, Postgres, один LLM API. Python добавляет
 | [week-01/vacancies.md](week-01/vacancies.md) | 30 вакансий по трём трекам |
 | [week-01/research.md](week-01/research.md) | Матрица частот, пробелы, позиционирование, черновики, решение |
 | [funnel.md](funnel.md) | Воронка откликов |
+| [plan/local-llm.md](plan/local-llm.md) | Локальная LLM: запуск, API, место в плане, ограничения |
 
 ## Правило
 
