@@ -32,6 +32,7 @@ React/TypeScript, Node.js, Postgres, один LLM API. Python добавляет
 | [funnel.md](funnel.md) | Воронка откликов |
 | [plan/local-llm.md](plan/local-llm.md) | Локальная LLM: запуск, API, место в плане, ограничения |
 | [project/README.md](project/README.md) | Проект «Ассистент обработки обращений»: запуск, сценарий, архитектура |
+| [plan/jev.md](plan/jev.md) | JEV как слой решений: роль в сценарии, доступ, ограничения |
 
 ## Правило
 
