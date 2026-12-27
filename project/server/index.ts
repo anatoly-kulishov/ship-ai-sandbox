@@ -3,8 +3,9 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pool } from "./db/pool.js";
-import { getProvider } from "./llm.js";
-import { ManualInputSchema, parseProposal } from "./schema.js";
+import { getDecisionProvider } from "./decision.js";
+import { getReplyProvider } from "./llm.js";
+import { ManualInputSchema } from "./schema.js";
 
 const app = express();
 app.use(express.json({ limit: "1mb" }));
@@ -27,7 +28,11 @@ async function log(
 
 app.get("/api/health", async (_req, res) => {
   await pool.query("SELECT 1");
-  res.json({ ok: true, provider: getProvider().name });
+  res.json({
+    ok: true,
+    decision_provider: getDecisionProvider().name,
+    reply_provider: getReplyProvider().name,
+  });
 });
 
 app.get("/api/tickets", async (_req, res) => {
@@ -55,25 +60,53 @@ app.post("/api/tickets/:id/propose", async (req, res) => {
   const ticket = await pool.query("SELECT * FROM tickets WHERE id = $1", [id]);
   if (!ticket.rows[0]) return res.status(404).json({ error: "Обращение не найдено" });
 
-  const provider = getProvider();
+  const decisionProvider = getDecisionProvider();
+  let decision;
   try {
-    const generated = await provider.generateProposal(ticket.rows[0]);
-    const proposal = parseProposal(generated);
-    const inserted = await pool.query(
-      `INSERT INTO proposals (ticket_id, category, reply_draft, crm_change, origin)
-       VALUES ($1, $2, $3, $4, 'ai') RETURNING *`,
-      [id, proposal.category, proposal.reply_draft, JSON.stringify(proposal.crm_change)],
-    );
-    await log(pool, id, inserted.rows[0].id, "proposal_created", {
-      origin: "ai",
-      provider: provider.name,
-    });
-    res.status(201).json(inserted.rows[0]);
+    decision = await decisionProvider.decide(ticket.rows[0]);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    await log(pool, id, null, "proposal_invalid", { error: message, provider: provider.name });
-    res.status(422).json({ error: `Ответ модели не прошёл проверку: ${message}` });
+    await log(pool, id, null, "decision_invalid", { error: message, provider: decisionProvider.name });
+    return res.status(422).json({ error: `Решение модели не прошло проверку: ${message}` });
   }
+
+  const replyProvider = getReplyProvider();
+  let reply;
+  try {
+    reply = await replyProvider.generateReply(ticket.rows[0], decision);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    await log(pool, id, null, "reply_invalid", {
+      error: message,
+      provider: replyProvider.name,
+      decision,
+    });
+    return res.status(422).json({ error: `Черновик ответа не прошёл проверку: ${message}` });
+  }
+
+  const inserted = await pool.query(
+    `INSERT INTO proposals
+      (ticket_id, category, priority, status, route, confidence, reply_draft, decision_provider, reply_provider, origin)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'ai') RETURNING *`,
+    [
+      id,
+      decision.category,
+      decision.priority,
+      decision.status,
+      decision.route,
+      decision.confidence,
+      reply.reply_draft,
+      decisionProvider.name,
+      replyProvider.name,
+    ],
+  );
+  await log(pool, id, inserted.rows[0].id, "proposal_created", {
+    origin: "ai",
+    decision_provider: decisionProvider.name,
+    reply_provider: replyProvider.name,
+    decision,
+  });
+  res.status(201).json(inserted.rows[0]);
 });
 
 app.post("/api/proposals/:id/confirm", async (req, res) => {
@@ -90,25 +123,34 @@ app.post("/api/proposals/:id/confirm", async (req, res) => {
       await client.query("ROLLBACK");
       return res.status(404).json({ error: "Предложение не найдено" });
     }
-    if (proposal.status !== "pending") {
+    if (proposal.proposal_status !== "pending") {
       await client.query("ROLLBACK");
       return res.status(409).json({ error: "Предложение уже обработано" });
     }
 
-    const change = proposal.crm_change as { priority: string; status: string };
     const updated = await client.query(
       `UPDATE tickets
-       SET category = $1, priority = $2, status = $3, updated_at = now()
-       WHERE id = $4 RETURNING *`,
-      [proposal.category, change.priority, change.status, proposal.ticket_id],
+       SET category = $1, priority = $2, status = $3, route = $4, confidence = $5, updated_at = now()
+       WHERE id = $6 RETURNING *`,
+      [
+        proposal.category,
+        proposal.priority,
+        proposal.status,
+        proposal.route,
+        proposal.confidence,
+        proposal.ticket_id,
+      ],
     );
     await client.query(
-      "UPDATE proposals SET status = 'confirmed', decided_at = now() WHERE id = $1",
+      "UPDATE proposals SET proposal_status = 'confirmed', decided_at = now() WHERE id = $1",
       [id],
     );
     await log(client, proposal.ticket_id, id, "proposal_confirmed", {
       category: proposal.category,
-      crm_change: change,
+      priority: proposal.priority,
+      status: proposal.status,
+      route: proposal.route,
+      confidence: proposal.confidence,
     });
     await client.query("COMMIT");
     res.json({ ticket: updated.rows[0] });
@@ -136,19 +178,30 @@ app.post("/api/tickets/:id/manual", async (req, res) => {
       return res.status(404).json({ error: "Обращение не найдено" });
     }
     const inserted = await client.query(
-      `INSERT INTO proposals (ticket_id, category, reply_draft, crm_change, origin, status, decided_at)
-       VALUES ($1, $2, $3, $4, 'manual', 'confirmed', now()) RETURNING *`,
-      [id, input.category, input.reply_draft, JSON.stringify(input.crm_change)],
+      `INSERT INTO proposals
+        (ticket_id, category, priority, status, route, confidence, reply_draft, decision_provider, reply_provider, origin, proposal_status, decided_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'manual', 'manual', 'manual', 'confirmed', now()) RETURNING *`,
+      [
+        id,
+        input.category,
+        input.priority,
+        input.status,
+        input.route,
+        null,
+        input.reply_draft,
+      ],
     );
     const updated = await client.query(
       `UPDATE tickets
-       SET category = $1, priority = $2, status = $3, updated_at = now()
-       WHERE id = $4 RETURNING *`,
-      [input.category, input.crm_change.priority, input.crm_change.status, id],
+       SET category = $1, priority = $2, status = $3, route = $4, confidence = NULL, updated_at = now()
+       WHERE id = $5 RETURNING *`,
+      [input.category, input.priority, input.status, input.route, id],
     );
     await log(client, id, inserted.rows[0].id, "manual_applied", {
       category: input.category,
-      crm_change: input.crm_change,
+      priority: input.priority,
+      status: input.status,
+      route: input.route,
     });
     await client.query("COMMIT");
     res.json({ ticket: updated.rows[0] });
@@ -168,5 +221,7 @@ if (existsSync(dist)) {
 
 const port = Number(process.env.PORT ?? 3000);
 app.listen(port, () => {
-  console.log(`claims-assistant: http://127.0.0.1:${port} (provider: ${getProvider().name})`);
+  console.log(
+    `claims-assistant: http://127.0.0.1:${port} (decision: ${getDecisionProvider().name}, reply: ${getReplyProvider().name})`,
+  );
 });

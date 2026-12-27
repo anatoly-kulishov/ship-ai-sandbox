@@ -7,15 +7,21 @@ body { margin: 0; }
 .layout { display: grid; grid-template-columns: 320px 1fr; min-height: 100vh; }
 aside { background: #fff; border-right: 1px solid #e5e7eb; padding: 16px; }
 main { padding: 24px; max-width: 860px; }
-h1 { font-size: 20px; margin: 0 0 12px; }
+h1 { font-size: 20px; margin: 0 0 8px; }
 h2 { font-size: 18px; margin: 0 0 8px; }
-h3 { font-size: 16px; margin: 0 0 12px; }
+h3 { font-size: 16px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+.providers { margin: 0 0 10px; line-height: 1.4; }
 .tickets { list-style: none; padding: 0; margin: 12px 0 0; }
 .tickets li { padding: 10px; border-radius: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
 .tickets li:hover { background: #f3f4f6; }
 .tickets li.active { background: #e0e7ff; }
 .tickets span, .muted { color: #6b7280; font-size: 13px; }
 .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.06); }
+.card.decision { border: 1px solid #dbeafe; }
+.card.decision.warn { border-color: #f59e0b; background: #fffbeb; }
+.badge { font-size: 12px; font-weight: 500; background: #e0e7ff; color: #3730a3; padding: 2px 8px; border-radius: 999px; }
+.warning { color: #92400e; font-size: 14px; margin: 0 0 12px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; font-size: 14px; }
 select, textarea { font: inherit; padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; }
 .actions { display: flex; gap: 8px; margin-top: 8px; }

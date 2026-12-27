@@ -3,10 +3,17 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PID_FILE="$ROOT/.llm/server.pid"
+if [[ -f "$ROOT/.env" ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  source "$ROOT/.env"
+  set +a
+fi
+PORT="${LLM_PORT:-${1:-8080}}"
+PID_FILE="$ROOT/.llm/server-$PORT.pid"
 
 if [[ ! -f "$PID_FILE" ]]; then
-  echo "llama-server не запущен (нет .llm/server.pid)"
+  echo "llama-server не запущен (нет .llm/server-$PORT.pid)"
   exit 0
 fi
 

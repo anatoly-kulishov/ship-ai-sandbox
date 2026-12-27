@@ -10,7 +10,10 @@ if [[ -f "$ROOT/.env" ]]; then
   set +a
 fi
 
-BASE_URL="${LLM_BASE_URL:-http://127.0.0.1:8080/v1}"
+BASE_URL="${1:-${LLM_BASE_URL:-http://127.0.0.1:8080/v1}}"
+if [[ "${1:-}" == "smoke" ]]; then
+  BASE_URL="${LLM_BASE_URL:-http://127.0.0.1:8080/v1}"
+fi
 API_KEY="${LLM_API_KEY:-local}"
 
 echo "Модели:"

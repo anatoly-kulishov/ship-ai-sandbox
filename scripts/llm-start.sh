@@ -16,8 +16,8 @@ CTX="${LLM_CTX:-4096}"
 NGL="${LLM_NGL:-99}"
 PARALLEL="${LLM_PARALLEL:-1}"
 LOG_DIR="$ROOT/.llm"
-PID_FILE="$LOG_DIR/server.pid"
-LOG_FILE="$LOG_DIR/server.log"
+PID_FILE="$LOG_DIR/server-$PORT.pid"
+LOG_FILE="$LOG_DIR/server-$PORT.log"
 
 mkdir -p "$LOG_DIR"
 

@@ -6,38 +6,55 @@ type Ticket = {
   body: string;
   customer: string;
   category: string | null;
+  route: string | null;
   status: string;
   priority: string;
+  confidence: string | number | null;
 };
 
 type Proposal = {
   id: number;
   ticket_id: number;
   category: string;
-  reply_draft: string;
-  crm_change: { priority: string; status: string };
-  origin: string;
+  priority: string;
   status: string;
+  route: string;
+  confidence: string | number | null;
+  reply_draft: string;
+  decision_provider: string;
+  reply_provider: string;
+  origin: string;
+  proposal_status: string;
 };
 
-type AuditRow = {
-  id: number;
-  action: string;
-  payload: unknown;
-  created_at: string;
-};
-
+type AuditRow = { id: number; action: string; payload: Record<string, unknown>; created_at: string };
 type Detail = { ticket: Ticket; proposals: Proposal[]; audit: AuditRow[] };
 
 const CATEGORIES = ["billing", "delivery", "technical", "other"];
 const PRIORITIES = ["low", "normal", "high"];
 const STATUSES = ["new", "in_progress", "waiting_customer", "closed"];
+const ROUTES = ["operator", "senior", "refuse"];
+const LOW_CONFIDENCE = 0.7;
+
+const LABELS: Record<string, string> = {
+  billing: "Оплата",
+  delivery: "Доставка",
+  technical: "Техника",
+  other: "Другое",
+  low: "Низкий",
+  normal: "Обычный",
+  high: "Высокий",
+  new: "Новое",
+  in_progress: "В работе",
+  waiting_customer: "Ждём клиента",
+  closed: "Закрыто",
+  operator: "Оператор",
+  senior: "Старший / ручной разбор",
+  refuse: "Отказ",
+};
 
 async function api(path: string, init?: RequestInit) {
-  const response = await fetch(path, {
-    headers: { "Content-Type": "application/json" },
-    ...init,
-  });
+  const response = await fetch(path, { headers: { "Content-Type": "application/json" }, ...init });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error ?? `HTTP ${response.status}`);
   return data;
@@ -49,10 +66,13 @@ export function App() {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [mode, setMode] = useState<"idle" | "ai" | "manual">("idle");
   const [proposalId, setProposalId] = useState<number | null>(null);
+  const [providers, setProviders] = useState({ decision_provider: "", reply_provider: "" });
   const [category, setCategory] = useState("other");
-  const [reply, setReply] = useState("");
   const [priority, setPriority] = useState("normal");
-  const [status, setStatus] = useState("in_progress");
+  const [status, setStatus] = useState("new");
+  const [route, setRoute] = useState("operator");
+  const [confidence, setConfidence] = useState<number | null>(null);
+  const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -65,26 +85,22 @@ export function App() {
   }
 
   useEffect(() => {
-    loadTickets().catch((e) => setError(e.message));
+    Promise.all([loadTickets(), api("/api/health")])
+      .then(([, health]) => setProviders(health))
+      .catch((e) => setError(e.message));
   }, []);
 
   useEffect(() => {
     if (selectedId != null) {
       setMode("idle");
       setProposalId(null);
+      setConfidence(null);
       setError("");
       loadDetail(selectedId).catch((e) => setError(e.message));
     }
   }, [selectedId]);
 
-  function applyForm(p: Proposal) {
-    setCategory(p.category);
-    setReply(p.reply_draft);
-    setPriority(p.crm_change.priority);
-    setStatus(p.crm_change.status);
-  }
-
-  async function propose() {
+  async function analyze() {
     if (selectedId == null) return;
     setBusy(true);
     setError("");
@@ -92,7 +108,12 @@ export function App() {
       const p = (await api(`/api/tickets/${selectedId}/propose`, { method: "POST" })) as Proposal;
       setProposalId(p.id);
       setMode("ai");
-      applyForm(p);
+      setCategory(p.category);
+      setPriority(p.priority);
+      setStatus(p.status);
+      setRoute(p.route);
+      setConfidence(Number(p.confidence));
+      setReply(p.reply_draft);
       await loadDetail(selectedId);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -105,11 +126,13 @@ export function App() {
   function startManual() {
     setProposalId(null);
     setMode("manual");
+    setConfidence(null);
     setError("");
     setCategory("other");
-    setReply("");
     setPriority("normal");
-    setStatus("in_progress");
+    setStatus("new");
+    setRoute("operator");
+    setReply("");
   }
 
   async function confirm() {
@@ -122,15 +145,12 @@ export function App() {
       } else {
         await api(`/api/tickets/${selectedId}/manual`, {
           method: "POST",
-          body: JSON.stringify({
-            category,
-            reply_draft: reply,
-            crm_change: { priority, status },
-          }),
+          body: JSON.stringify({ category, priority, status, route, reply_draft: reply }),
         });
       }
       setMode("idle");
       setProposalId(null);
+      setConfidence(null);
       await Promise.all([loadDetail(selectedId), loadTickets()]);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -140,22 +160,22 @@ export function App() {
     }
   }
 
+  const lowConfidence = confidence != null && confidence < LOW_CONFIDENCE;
+
   return (
     <div className="layout">
       <aside>
         <h1>Обращения</h1>
-        <button className="secondary" onClick={() => loadTickets()}>
-          Обновить
-        </button>
+        <p className="muted providers">
+          Решение: {providers.decision_provider || "-"}<br />
+          Текст: {providers.reply_provider || "-"}
+        </p>
+        <button className="secondary" onClick={() => loadTickets()}>Обновить</button>
         <ul className="tickets">
           {tickets.map((t) => (
-            <li
-              key={t.id}
-              className={t.id === selectedId ? "active" : ""}
-              onClick={() => setSelectedId(t.id)}
-            >
+            <li key={t.id} className={t.id === selectedId ? "active" : ""} onClick={() => setSelectedId(t.id)}>
               <strong>#{t.id} {t.subject}</strong>
-              <span>{t.customer} · {t.status} · {t.priority}</span>
+              <span>{t.customer} · {LABELS[t.status] ?? t.status} · {LABELS[t.priority] ?? t.priority}</span>
             </li>
           ))}
         </ul>
@@ -169,49 +189,96 @@ export function App() {
               <p className="muted">{detail.ticket.customer}</p>
               <p>{detail.ticket.body}</p>
               <p className="muted">
-                Категория: {detail.ticket.category ?? "-"} · Приоритет: {detail.ticket.priority} · Статус: {detail.ticket.status}
+                Категория: {LABELS[detail.ticket.category ?? ""] ?? "-"} · Приоритет: {LABELS[detail.ticket.priority] ?? "-"} · Статус: {LABELS[detail.ticket.status] ?? "-"} · Маршрут: {LABELS[detail.ticket.route ?? ""] ?? "-"}
               </p>
               <div className="actions">
-                <button onClick={propose} disabled={busy}>Предложить с ИИ</button>
+                <button onClick={analyze} disabled={busy}>Проанализировать</button>
                 <button className="secondary" onClick={startManual} disabled={busy}>Обработать вручную</button>
               </div>
               {error && <p className="error">{error}</p>}
             </section>
 
             {mode !== "idle" && (
-              <section className="card">
-                <h3>{mode === "ai" ? "Предложение ИИ: проверьте и подтвердите" : "Ручной вариант"}</h3>
-                <label>
-                  Категория
-                  <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                    {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-                  </select>
-                </label>
-                <label>
-                  Черновик ответа
-                  <textarea rows={4} value={reply} onChange={(e) => setReply(e.target.value)} />
-                </label>
-                <label>
-                  Изменение CRM: приоритет
-                  <select value={priority} onChange={(e) => setPriority(e.target.value)}>
-                    {PRIORITIES.map((p) => <option key={p}>{p}</option>)}
-                  </select>
-                </label>
-                <label>
-                  Изменение CRM: статус
-                  <select value={status} onChange={(e) => setStatus(e.target.value)}>
-                    {STATUSES.map((s) => <option key={s}>{s}</option>)}
-                  </select>
-                </label>
-                <div className="actions">
-                  <button onClick={confirm} disabled={busy || !reply.trim()}>
-                    Подтвердить и применить
-                  </button>
-                  <button className="secondary" onClick={() => setMode("idle")} disabled={busy}>
-                    Отмена
-                  </button>
-                </div>
-              </section>
+              <>
+                {mode === "ai" && (
+                  <section className={`card decision ${lowConfidence ? "warn" : ""}`}>
+                    <h3>Решение модели <span className="badge">{LABELS[route] ?? route}</span></h3>
+                    {lowConfidence ? (
+                      <p className="warning">
+                        Уверенность {Math.round((confidence ?? 0) * 100)}% ниже порога {Math.round(LOW_CONFIDENCE * 100)}%: обращение уходит на ручной разбор.
+                      </p>
+                    ) : (
+                      <p className="muted">Уверенность: {Math.round((confidence ?? 0) * 100)}%</p>
+                    )}
+                    <div className="grid">
+                      <label>
+                        Категория
+                        <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                          {CATEGORIES.map((c) => <option key={c} value={c}>{LABELS[c] ?? c}</option>)}
+                        </select>
+                      </label>
+                      <label>
+                        Приоритет
+                        <select value={priority} onChange={(e) => setPriority(e.target.value)}>
+                          {PRIORITIES.map((p) => <option key={p} value={p}>{LABELS[p] ?? p}</option>)}
+                        </select>
+                      </label>
+                      <label>
+                        Статус
+                        <select value={status} onChange={(e) => setStatus(e.target.value)}>
+                          {STATUSES.map((s) => <option key={s} value={s}>{LABELS[s] ?? s}</option>)}
+                        </select>
+                      </label>
+                      <label>
+                        Маршрут
+                        <select value={route} onChange={(e) => setRoute(e.target.value)}>
+                          {ROUTES.map((r) => <option key={r} value={r}>{LABELS[r] ?? r}</option>)}
+                        </select>
+                      </label>
+                    </div>
+                  </section>
+                )}
+
+                <section className="card">
+                  <h3>{mode === "ai" ? "Черновик ответа (Qwen)" : "Ручной вариант"}</h3>
+                  {mode === "manual" && (
+                    <div className="grid">
+                      <label>
+                        Категория
+                        <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                          {CATEGORIES.map((c) => <option key={c} value={c}>{LABELS[c] ?? c}</option>)}
+                        </select>
+                      </label>
+                      <label>
+                        Приоритет
+                        <select value={priority} onChange={(e) => setPriority(e.target.value)}>
+                          {PRIORITIES.map((p) => <option key={p} value={p}>{LABELS[p] ?? p}</option>)}
+                        </select>
+                      </label>
+                      <label>
+                        Статус
+                        <select value={status} onChange={(e) => setStatus(e.target.value)}>
+                          {STATUSES.map((s) => <option key={s} value={s}>{LABELS[s] ?? s}</option>)}
+                        </select>
+                      </label>
+                      <label>
+                        Маршрут
+                        <select value={route} onChange={(e) => setRoute(e.target.value)}>
+                          {ROUTES.map((r) => <option key={r} value={r}>{LABELS[r] ?? r}</option>)}
+                        </select>
+                      </label>
+                    </div>
+                  )}
+                  <label>
+                    Текст ответа
+                    <textarea rows={4} value={reply} onChange={(e) => setReply(e.target.value)} />
+                  </label>
+                  <div className="actions">
+                    <button onClick={confirm} disabled={busy || !reply.trim()}>Подтвердить и применить</button>
+                    <button className="secondary" onClick={() => setMode("idle")} disabled={busy}>Отмена</button>
+                  </div>
+                </section>
+              </>
             )}
 
             <section className="card">
@@ -219,7 +286,14 @@ export function App() {
               <ul className="audit">
                 {detail.audit.map((row) => (
                   <li key={row.id}>
-                    #{row.id} {row.action} <span className="muted">{row.created_at}</span>
+                    #{row.id} <strong>{row.action}</strong>{" "}
+                    <span className="muted">
+                      {row.action.includes("decision") || row.action.includes("reply")
+                        ? JSON.stringify(row.payload).slice(0, 160)
+                        : row.action.includes("confirmed") || row.action.includes("manual")
+                          ? `confidence: ${String(row.payload.confidence ?? "-")}`
+                          : `confidence: ${String((row.payload.decision as { confidence?: number } | undefined)?.confidence ?? "-")}`}
+                    </span>
                   </li>
                 ))}
                 {detail.audit.length === 0 && <li className="muted">Пока пусто</li>}
