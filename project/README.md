@@ -11,12 +11,12 @@
 ```bash
 cd project
 npm install
-npm run model:start:all      # Qwen3-8B :8080 + JEV-9B :8081
+npm run models:start         # Qwen3-8B :8080 + JEV-9B :8081
 npm run db:reset             # таблицы и 6 синтетических обращений
 npm run dev                  # API :3000 + UI :5173
 ```
 
-Отдельно: `npm run model:start` (только Qwen), `npm run model:jev:start` (только JEV), `npm run model:stop:all`.
+Остановить и проверить обе модели: `npm run models:stop`, `npm run models:check`.
 
 Без моделей: `DECISION_PROVIDER=fake LLM_PROVIDER=fake npm run dev:server`.
 

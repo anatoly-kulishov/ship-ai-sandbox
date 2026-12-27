@@ -9,15 +9,9 @@
     "build": "vite build --config web/vite.config.ts",
     "start": "NODE_ENV=production tsx server/index.ts",
     "db:reset": "tsx server/db/reset.ts",
-    "model:start": "../scripts/llm-start.sh",
-    "model:stop": "../scripts/llm-stop.sh",
-    "model:check": "../scripts/llm-check.sh smoke",
-    "model:jev:start": "LLM_PORT=8081 LLM_MODEL_PATH=$HOME/models/jev-9b/JEV-9B.Q4_K_M.gguf ../scripts/llm-start.sh",
-    "model:jev:stop": "LLM_PORT=8081 ../scripts/llm-stop.sh",
-    "model:jev:check": "LLM_BASE_URL=http://127.0.0.1:8081/v1 ../scripts/llm-check.sh smoke",
-    "model:start:all": "npm run model:start && npm run model:jev:start",
-    "model:stop:all": "npm run model:stop; npm run model:jev:stop",
-    "dev:local": "../scripts/llm-start.sh && concurrently -k \"npm:dev:server\" \"npm:dev:web\"",
+    "models:start": "../scripts/llm-start.sh && LLM_PORT=8081 LLM_MODEL_PATH=$HOME/models/jev-9b/JEV-9B.Q4_K_M.gguf ../scripts/llm-start.sh",
+    "models:stop": "../scripts/llm-stop.sh && LLM_PORT=8081 ../scripts/llm-stop.sh",
+    "models:check": "../scripts/llm-check.sh smoke && LLM_BASE_URL=http://127.0.0.1:8081/v1 ../scripts/llm-check.sh smoke",
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
