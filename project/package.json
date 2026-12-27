@@ -9,6 +9,10 @@
     "build": "vite build --config web/vite.config.ts",
     "start": "NODE_ENV=production tsx server/index.ts",
     "db:reset": "tsx server/db/reset.ts",
+    "model:start": "../scripts/llm-start.sh",
+    "model:stop": "../scripts/llm-stop.sh",
+    "model:check": "../scripts/llm-check.sh smoke",
+    "dev:local": "../scripts/llm-start.sh && concurrently -k \"npm:dev:server\" \"npm:dev:web\"",
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {

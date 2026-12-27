@@ -7,12 +7,15 @@
 ## Запуск
 
 ```bash
-./scripts/llm-start.sh                 # локальная модель на :8080
 cd project
 npm install
+npm run model:start                    # локальная модель на :8080
 npm run db:reset                       # создать таблицы и 5 синтетических обращений
 npm run dev                            # API :3000 + UI :5173
 ```
+
+Коротко одной командой: `npm run dev:local` (поднимет модель и dev-серверы).
+Остановить модель: `npm run model:stop`. Проверить модель: `npm run model:check`.
 
 Другой вариант без Vite dev-сервера:
 
