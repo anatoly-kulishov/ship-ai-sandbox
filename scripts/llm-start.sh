@@ -10,10 +10,11 @@ if [[ -f "$ROOT/.env" ]]; then
   set +a
 fi
 
-MODEL="${LLM_MODEL_PATH:-/Users/kulishov.a3/models/qwen3.8-27b-heretic-rvn/RVN-Q4_K_M-multilingual.gguf}"
+MODEL="${LLM_MODEL_PATH:-$HOME/models/qwen3-8b/Qwen3-8B-Q4_K_M.gguf}"
 PORT="${LLM_PORT:-8080}"
-CTX="${LLM_CTX:-8192}"
+CTX="${LLM_CTX:-4096}"
 NGL="${LLM_NGL:-99}"
+PARALLEL="${LLM_PARALLEL:-1}"
 LOG_DIR="$ROOT/.llm"
 PID_FILE="$LOG_DIR/server.pid"
 LOG_FILE="$LOG_DIR/server.log"
@@ -30,10 +31,16 @@ if [[ ! -f "$MODEL" ]]; then
   exit 1
 fi
 
+# 24 ГБ RAM: один слот, 4096 контекст, q8 KV-кэш и меньший батч,
+# иначе 15 ГБ весов плюс 4 слота по 8192 уводят систему в swap.
 nohup llama-server \
   -m "$MODEL" \
   -ngl "$NGL" \
   -c "$CTX" \
+  -np "$PARALLEL" \
+  -fa on \
+  -b 512 -ub 512 \
+  -ctk q8_0 -ctv q8_0 \
   --reasoning off \
   --port "$PORT" \
   >"$LOG_FILE" 2>&1 &
